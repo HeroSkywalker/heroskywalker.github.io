@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>くまのこパパ忘年会</title>
+<style>
+:root {
+--bg: #f4f6f9;
+--card: #ffffff;
+--primary: #1e3a8a;
+--accent: #06c755;
+--text: #1f2937;
+--border: #e5e7eb;
+--selected-bg: #eff6ff;
+--selected-border: #2563eb;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+background: var(--bg);
+color: var(--text);
+line-height: 1.5;
+padding-bottom: 110px;
+}
+header {
+background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+color: #fff;
+padding: 24px 16px 20px;
+text-align: center;
+}
+header h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+header p { font-size: 0.85rem; color: #cbd5e1; }
+.container { max-width: 600px; margin: 0 auto; padding: 16px; }
+.section-title {
+font-size: 0.95rem;
+font-weight: 700;
+margin: 18px 0 10px;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+.step-badge {
+background: var(--primary);
+color: #fff;
+font-size: 0.72rem;
+padding: 2px 8px;
+border-radius: 999px;
+}
+.name-box {
+background: var(--card);
+padding: 14px;
+border-radius: 12px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.name-box input {
+width: 100%;
+padding: 12px;
+font-size: 1rem;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+outline: none;
+}
+.name-box input:focus { border-color: var(--selected-border); }
+
+/* 店舗カード */
+.shop-card {
+background: var(--card);
+border: 2px solid var(--border);
+border-radius: 14px;
+padding: 16px;
+margin-bottom: 14px;
+transition: all 0.2s ease;
+cursor: pointer;
+}
+.shop-card.selected {
+border-color: var(--selected-border);
+background: var(--selected-bg);
+box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+.shop-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 8px;
+margin-bottom: 8px;
+}
+.shop-tag {
+display: inline-block;
+font-size: 0.72rem;
+font-weight: 700;
+padding: 2px 8px;
+border-radius: 6px;
+background: #e2e8f0;
+color: #334155;
+margin-bottom: 4px;
+}
+.shop-card.selected .shop-tag {
+background: var(--selected-border);
+color: #fff;
+}
+.shop-name { font-size: 1.08rem; font-weight: 700; }
+.check-circle {
+width: 24px;
+height: 24px;
+border-radius: 50%;
+border: 2px solid #cbd5e1;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 0.85rem;
+color: transparent;
+background: #fff;
+}
+.shop-card.selected .check-circle {
+border-color: var(--selected-border);
+background: var(--selected-border);
+color: #fff;
+}
+.shop-meta {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+margin-bottom: 8px;
+font-size: 0.78rem;
+}
+.badge {
+background: #f1f5f9;
+padding: 3px 8px;
+border-radius: 6px;
+color: #475569;
+}
+.badge.highlight { background: #fef3c7; color: #92400e; font-weight: 600; }
+.shop-desc { font-size: 0.84rem; color: #374151; margin-bottom: 10px; }
+.shop-link {
+display: inline-block;
+font-size: 0.8rem;
+color: #2563eb;
+text-decoration: none;
+font-weight: 600;
+}
+
+/* コース・プラン選択 */
+.plan-section {
+display: none;
+margin-top: 12px;
+padding-top: 12px;
+border-top: 1px dashed #cbd5e1;
+}
+.shop-card.selected .plan-section { display: block; }
+.plan-label {
+font-size: 0.8rem;
+font-weight: 700;
+color: var(--primary);
+margin-bottom: 8px;
+}
+.plan-option {
+display: block;
+background: #fff;
+border: 1.5px solid #cbd5e1;
+border-radius: 10px;
+padding: 10px 12px;
+margin-bottom: 8px;
+font-size: 0.85rem;
+cursor: pointer;
+}
+.plan-option.active {
+border-color: var(--selected-border);
+background: #dbeafe;
+font-weight: 700;
+}
+.plan-price {
+display: inline-block;
+font-weight: 700;
+color: #b91c1c;
+margin-right: 6px;
+}
+.plan-sub {
+display: block;
+font-size: 0.76rem;
+font-weight: 400;
+color: #4b5563;
+margin-top: 2px;
+}
+
+/* 固定フッター送信バー */
+.footer-bar {
+position: fixed;
+bottom: 0; left: 0; right: 0;
+background: rgba(255,255,255,0.96);
+backdrop-filter: blur(8px);
+border-top: 1px solid var(--border);
+padding: 12px 16px;
+display: flex;
+flex-direction: column;
+align-items: center;
+z-index: 100;
+}
+.submit-btn {
+width: 100%;
+max-width: 600px;
+background: var(--accent);
+color: #fff;
+border: none;
+border-radius: 12px;
+padding: 14px;
+font-size: 1rem;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 4px 10px rgba(6, 199, 85, 0.3);
+}
+.submit-btn:disabled {
+background: #9ca3af;
+box-shadow: none;
+cursor: not-allowed;
+}
+
+/* 完了画面 */
+.done-modal {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.75);
+z-index: 200;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+.done-card {
+background: #fff;
+border-radius: 16px;
+padding: 24px 20px;
+max-width: 420px;
+width: 100%;
+text-align: center;
+}
+.done-card h2 { font-size: 1.2rem; margin-bottom: 10px; color: #059669; }
+.done-summary {
+background: #f8fafc;
+padding: 12px;
+border-radius: 10px;
+font-size: 0.88rem;
+margin: 14px 0;
+text-align: left;
+}
+
+/* STEP3 席だけ/コース選択 */
+.style-box {
+background: var(--card);
+padding: 14px;
+border-radius: 12px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.style-toggle { display: flex; gap: 8px; margin-bottom: 6px; }
+.style-btn {
+flex: 1;
+padding: 12px;
+font-size: 0.95rem;
+font-weight: 700;
+background: #fff;
+border: 1.5px solid var(--border);
+border-radius: 10px;
+cursor: pointer;
+color: var(--text);
+}
+.style-btn.active {
+border-color: var(--selected-border);
+background: var(--selected-bg);
+color: var(--primary);
+}
+.style-hint { font-size: 0.8rem; color: #6b7280; margin: 6px 0; }
+#planList .plan-option { margin-top: 8px; }
+
+.results-link {
+display: inline-block;
+margin-top: 10px;
+padding: 8px 16px;
+background: rgba(255,255,255,0.14);
+border: 1px solid rgba(255,255,255,0.45);
+border-radius: 999px;
+color: #fff;
+font-size: 0.82rem;
+font-weight: 700;
+text-decoration: none;
+}
+
+.other-input-wrap { display: none; margin-top: 10px; }
+.shop-card.selected .other-input-wrap { display: block; }
+.other-input-wrap input, .plan-text-input {
+width: 100%;
+padding: 12px;
+font-size: 1rem;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+outline: none;
+background: #fff;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍻 くまのこパパ忘年会</h1>
+<p>気になるお店をタップして、希望のコース・予算を選んで送信してください！</p>
+<a class="results-link" href="https://docs.google.com/forms/d/e/1FAIpQLScWhdGD0_Tu9tngRa3ooDmHQyyoUaEJRB77c9dEaluJfPNO9Q/viewanalytics" target="_blank" rel="noopener">📊 現在の投票結果を見る</a>
+</header>
+
+<div class="container">
+<div class="section-title"><span class="step-badge">STEP 1</span> お店を選択（1つタップ）</div>
+
+<!-- 1店舗目 -->
+<div class="shop-card" data-shop="すし酒家 一歩 大宮店" onclick="selectShop(this)">
+<div class="shop-header">
+<div>
+<span class="shop-tag">東口徒歩3分・寿司＆海鮮</span>
+<div class="shop-name">すし酒家 一歩 大宮店</div>
+</div>
+<div class="check-circle">✓</div>
+</div>
+<div class="shop-meta">
+<span class="badge highlight">6名完全個室あり</span>
+<span class="badge">個別盛り提供</span>
+<span class="badge">分煙</span>
+</div>
+<p class="shop-desc">老舗寿司屋が手掛ける海鮮居酒屋。名物「マグロの断面刺し」や寿司が人気で、コースは取り分け不要の一人一皿ずつ提供。</p>
+<a class="shop-link" href="https://www.hotpepper.jp/strJ001144325/" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ホットペッパーで写真・詳細を見る ↗</a>
+
+</div>
+
+<!-- 2店舗目 -->
+<div class="shop-card" data-shop="海鮮問屋 地魚屋 大宮店" onclick="selectShop(this)">
+<div class="shop-header">
+<div>
+<span class="shop-tag">西口直結30秒・豊洲鮮魚</span>
+<div class="shop-name">海鮮問屋 地魚屋 大宮店</div>
+</div>
+<div class="check-circle">✓</div>
+</div>
+<div class="shop-meta">
+<span class="badge highlight">駅直結30秒</span>
+<span class="badge">6名ソファー/テーブル</span>
+<span class="badge">個別盛りあり</span>
+</div>
+<p class="shop-desc">雨でも濡れない駅直結30秒の好アクセス。豊洲・全国漁港直送の鮮魚と日本酒が自慢。（※完全個室は7名〜のため6名はソファー/テーブル席案内）</p>
+<a class="shop-link" href="https://www.hotpepper.jp/strJ000175927/" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ホットペッパーで写真・詳細を見る ↗</a>
+
+</div>
+
+<!-- 3店舗目 -->
+<div class="shop-card" data-shop="焼肉・韓国料理 じろべ 大宮東口店" onclick="selectShop(this)">
+<div class="shop-header">
+<div>
+<span class="shop-tag">東口徒歩3分・A5黒毛和牛焼肉</span>
+<div class="shop-name">焼肉・韓国料理 じろべ 大宮東口店</div>
+</div>
+<div class="check-circle">✓</div>
+</div>
+<div class="shop-meta">
+<span class="badge highlight">半個室・座敷あり</span>
+<span class="badge">全席喫煙可</span>
+<span class="badge">朝4時まで営業</span>
+</div>
+<p class="shop-desc">A5ランク黒毛和牛をリーズナブルに味わえる焼肉＆韓国料理店。無煙ロースター完備で、朝4時まで営業なので時間を気にせず飲める。</p>
+<a class="shop-link" href="https://www.hotpepper.jp/strJ003298580/" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ホットペッパーで写真・詳細を見る ↗</a>
+
+</div>
+</div>
+
+
+<!-- その他 -->
+<div class="shop-card" data-shop="その他" onclick="selectShop(this)">
+<div class="shop-header">
+<div>
+<span class="shop-tag">候補以外のお店</span>
+<div class="shop-name">その他（お店を提案する）</div>
+</div>
+<div class="check-circle">✓</div>
+</div>
+<p class="shop-desc">「ここがいい！」というお店があれば、名前を入力して提案してください。</p>
+<div class="other-input-wrap">
+<input type="text" id="otherShopName" placeholder="提案したいお店の名前" onclick="event.stopPropagation()" oninput="onOtherShopInput()" />
+</div>
+</div>
+</div>
+
+<div class="section-title"><span class="step-badge">STEP 2</span> 席だけ or コース</div>
+<div class="style-box">
+<div class="style-toggle">
+<button type="button" id="btnSeat" class="style-btn" onclick="selectStyle('seat')">席だけ（アラカルト）</button>
+<button type="button" id="btnCourse" class="style-btn" onclick="selectStyle('course')">コース</button>
+</div>
+<p id="styleHint" class="style-hint">お店を選ぶと、プランの選択肢が表示されます</p>
+<div id="planList"></div>
+</div>
+
+<div class="footer-bar">
+<button id="submitBtn" class="submit-btn" onclick="submitVote()" disabled>
+お店とプランを選んで投票する
+</button>
+</div>
+
+<!-- 隠しフォーム（Googleフォーム裏側送信用） -->
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+<form id="googleForm" method="POST" target="hidden_iframe" style="display:none;">
+<input type="hidden" id="entryShop" />
+<input type="hidden" id="entryPlan" />
+</form>
+
+<!-- 送信完了モーダル -->
+<div class="done-modal" id="doneModal">
+<div class="done-card">
+<h2>✅ 投票が完了しました！</h2>
+<p style="font-size:0.85rem; color:#4b5563;">回答が集計シートに送信されました。ご協力ありがとうございます！</p>
+<div class="done-summary" id="doneSummary"></div>
+<button class="submit-btn" style="background:#1e3a8a; box-shadow:none;" onclick="closeModal()">閉じる</button>
+</div>
+</div>
+
+<script>
+// Googleフォーム連携設定（連携済み）
+const CONFIG = {
+FORM_ACTION_URL: "https://docs.google.com/forms/d/e/1FAIpQLScWhdGD0_Tu9tngRa3ooDmHQyyoUaEJRB77c9dEaluJfPNO9Q/formResponse",
+ENTRY_SHOP: "entry.1230028408",
+ENTRY_PLAN: "entry.110559931"
+};
+
+// お店ごとのプラン（course=コース / seat=席だけ）
+const SHOP_DATA = {
+"すし酒家 一歩 大宮店": {
+course: [
+{ price: "5,500円", plan: "【飲放付】感謝コース（全7品）", sub: "料理3,500円＋飲み放題2,000円（個別盛り）" },
+{ price: "6,500円", plan: "【飲放付】笑顔コース（全9品）", sub: "料理4,500円＋飲み放題2,000円（ちょい豪華）" }
+],
+seat: [
+{ price: "席のみ", plan: "席だけ予約（アラカルト注文）", sub: "予算目安：4,000〜5,000円（好きなものを各自注文）" }
+]
+},
+"海鮮問屋 地魚屋 大宮店": {
+course: [
+{ price: "5,000円", plan: "【2H飲放付】個別盛りコース（全9品）", sub: "豊洲直送の刺身盛りなど、全品一人一皿ずつ提供" },
+{ price: "6,000円", plan: "【2H飲放付】グレードアップコース（全9品）", sub: "5,000円コースより内容をグレードアップした全9品" },
+{ price: "8,000円", plan: "【2H飲放付】プレミアムコース（全11品）", sub: "獺祭などプレミアムドリンク付きの最上級コース" }
+],
+seat: [
+{ price: "席のみ", plan: "席だけ予約（アラカルト注文）", sub: "予算目安：3,500〜4,500円（好きな魚と酒を自由に）" }
+]
+},
+"焼肉・韓国料理 じろべ 大宮東口店": {
+course: [
+{ price: "5,500円", plan: "【2時間飲放付】厳選A5黒毛和牛付き！5,500円コース〈全11品〉", sub: "人気No.1の飲み放題付きコース" },
+{ price: "7,150円", plan: "【2時間飲放付】コース（全13品）", sub: "5,500円コースより品数を増やしたコース" },
+{ price: "8,800円", plan: "【2時間飲放付】コース（全15品）", sub: "さらにグレードアップした全15品コース" }
+],
+seat: [
+{ price: "2,200円＋料理", plan: "席のみ＋生ビール込2H単品飲み放題", sub: "飲み放題2,200円＋好きなA5和牛を各自注文" },
+{ price: "席のみ", plan: "席だけ予約（ドリンクも料理も単品）", sub: "予算目安：4,500〜5,500円（マイペースに飲む人向け）" }
+]
+}
+};
+
+let selectedShopName = "";
+let isOther = false;
+let otherWish = "";
+let selectedStyle = "";
+let selectedPrice = "";
+let selectedPlanTitle = "";
+
+function selectShop(cardEl) {
+document.querySelectorAll(".shop-card").forEach(c => c.classList.remove("selected"));
+cardEl.classList.add("selected");
+isOther = cardEl.getAttribute("data-shop") === "その他";
+if (isOther) { syncOther(); } else { selectedShopName = cardEl.getAttribute("data-shop"); }
+renderPlans();
+updateButton();
+}
+
+function syncOther() {
+const v = document.getElementById("otherShopName").value.trim();
+selectedShopName = v ? "その他：" + v : "";
+selectedPrice = v ? "その他提案" : "";
+}
+
+function onOtherShopInput() {
+syncOther();
+renderPlans();
+updateButton();
+}
+
+function onOtherPlanInput(el) {
+otherWish = el.value.trim();
+selectedPlanTitle = otherWish || "指定なし";
+}
+
+function selectStyle(style) {
+selectedStyle = style;
+document.getElementById("btnSeat").classList.toggle("active", style === "seat");
+document.getElementById("btnCourse").classList.toggle("active", style === "course");
+renderPlans();
+updateButton();
+}
+
+function renderPlans() {
+const list = document.getElementById("planList");
+const hint = document.getElementById("styleHint");
+list.innerHTML = "";
+if (isOther) {
+selectedPlanTitle = otherWish || "指定なし";
+const v = document.getElementById("otherShopName").value.trim();
+selectedPrice = v ? "その他提案" : "";
+hint.textContent = v ? "予算やプランの希望があれば入力してください（任意）" : "まず上の欄に提案したいお店の名前を入力してください";
+const inp = document.createElement("input");
+inp.type = "text";
+inp.className = "plan-text-input";
+inp.placeholder = "予算・プランの希望（任意）";
+inp.value = otherWish;
+inp.oninput = function() { onOtherPlanInput(inp); };
+list.appendChild(inp);
+return;
+}
+selectedPrice = "";
+selectedPlanTitle = "";
+if (!selectedShopName) {
+hint.textContent = "お店を選ぶと、プランの選択肢が表示されます";
+return;
+}
+if (!selectedStyle) {
+hint.textContent = "「席だけ」か「コース」を選んでください";
+return;
+}
+const plans = (SHOP_DATA[selectedShopName] || {})[selectedStyle] || [];
+hint.textContent = selectedStyle === "course" ? "コースの金額を選んでください" : "席だけの場合のプランを選んでください";
+plans.forEach(function(pl, idx) {
+const div = document.createElement("div");
+div.className = "plan-option" + (idx === 0 ? " active" : "");
+div.innerHTML = '<span class="plan-price">' + escapeHtml(pl.price) + '</span>' + escapeHtml(pl.plan) +
+'<span class="plan-sub">' + escapeHtml(pl.sub) + '</span>';
+div.onclick = function() { selectPlanOption(div, pl); };
+list.appendChild(div);
+if (idx === 0) { selectedPrice = pl.price; selectedPlanTitle = pl.plan; }
+});
+}
+
+function selectPlanOption(el, pl) {
+document.querySelectorAll("#planList .plan-option").forEach(p => p.classList.remove("active"));
+el.classList.add("active");
+selectedPrice = pl.price;
+selectedPlanTitle = pl.plan;
+updateButton();
+}
+
+function updateButton() {
+const btn = document.getElementById("submitBtn");
+if (selectedShopName && selectedPrice) {
+btn.disabled = false;
+btn.textContent = "「" + selectedShopName + "（" + selectedPrice + "）」で投票する";
+} else {
+btn.disabled = true;
+btn.textContent = "お店とプランを選んで投票する";
+}
+}
+
+function submitVote() {
+const form = document.getElementById("googleForm");
+form.action = CONFIG.FORM_ACTION_URL;
+
+const eShop = document.getElementById("entryShop");
+const ePlan = document.getElementById("entryPlan");
+
+eShop.name = CONFIG.ENTRY_SHOP;
+eShop.value = selectedShopName;
+
+ePlan.name = CONFIG.ENTRY_PLAN;
+ePlan.value = selectedPrice + "｜" + selectedPlanTitle;
+
+form.submit();
+
+document.getElementById("doneSummary").innerHTML =
+"<div><strong>希望店：</strong>" + escapeHtml(selectedShopName) + "</div>" +
+"<div><strong>プラン：</strong>" + escapeHtml(selectedPrice) + "（" + escapeHtml(selectedPlanTitle) + "）</div>";
+document.getElementById("doneModal").style.display = "flex";
+}
+
+function closeModal() {
+document.getElementById("doneModal").style.display = "none";
+}
+
+function escapeHtml(str) {
+return str.replace(/[&<>"']/g, function(m) {
+return { '&':'&','<':'<','>':'>','"':'"',"'":'&#39;' }[m];
+});
+}
+</script>
+</body>
+</html>
